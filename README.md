@@ -34,3 +34,8 @@ Data Cleaning Notes
 	• What I found: Checking platform values in posts.csv showed mixed casing (YouTube: 17, youtube: 2, Facebook: 16, facebook: 1, TikTok: 16, tiktok: 3, Instagram: 14) along with short forms (FB: 2, Insta: 1, IG: 1).
 	• What I did: I used a dictionary map to clean known casing variants and abbreviations into standard names (YouTube, Facebook, TikTok, Instagram), and used .fillna() to keep any unknown platform names untouched.
 	• Why: Without this, the same platform gets split into multiple groups in reports, while .fillna() makes sure new platforms in future files do not get lost.
+
+8. Invalid post_id (comments.csv)
+	• What I found: 25 comments reference non-existent post IDs (e.g., PO9682, PO9845), with some containing valid side-effect descriptions such as CM000276 (morning dry mouth).
+	• What I did: I made post_id nullable in the comments table and set missing IDs to NULL, preserving all 25 entries.
+	• Why: In pharmacovigilance, discarding potential adverse events due to missing parent posts creates an unacceptable safety risk; keeping them ensures LLM analysis captures all signals.

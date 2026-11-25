@@ -19,10 +19,13 @@ comment_data = pandas.read_csv(target_folder/"comments.csv")
 with Session(engine) as session:
     #normalize ID, first remove blanks and then upper the letter, then fill digits in the same way
     product_data["product_id"] = product_data["product_id"].astype(str).str.strip().str.upper().str.replace(r"^([A-Z]+)(\d+)$", lambda m: f"{m.group(1)}{m.group(2).zfill(2)}", regex=True)
+    
     #remove repeating tuples
     product_data.drop_duplicates(subset="product_id")
+    
     #date data form normalization
     product_data["launch_date"] = pandas.to_datetime(product_data["launch_date"], format="mixed", dayfirst=True)
+    
     #import data to lists
     for tuple in product_data.itertuples(index=False): #import tuple by tuple
         product_obj = Product(
@@ -62,13 +65,16 @@ with Session(engine) as session:
 
     #extract index of unix time stamps
     unix1 = post_data["published_at"].astype(str).str.isdigit()
+    
     #normalization of unix and time zone
     post_data.loc[unix1, "published_at"] = pandas.to_datetime(post_data.loc[unix1, "published_at"].astype(float), unit="s", utc=True)
+    
     #normalization of german formats and time zone
     post_data.loc[~unix1, "published_at"] = pandas.to_datetime(post_data.loc[~unix1, "published_at"], format="mixed", dayfirst=True, utc=True)
 
     #count the different expression amount
     #print(post_data["platform"].value_counts(dropna=True))
+    
     spelling_correction = {
         "tiktok": "TikTok",
         "FB": "Facebook",
@@ -77,9 +83,13 @@ with Session(engine) as session:
         "Insta": "Instagram",
         "IG": "Instagram"
     }
+    
     #correct spelling
     normalized = post_data["platform"].map(spelling_correction).fillna(post_data["platform"])
     post_data.loc[normalized.index, "platform"] = normalized
+    
+    # -> extract valid post_id
+    valid = set(post_data["post_id"])
 
     for tuple in post_data.itertuples(index=False):
         post_obj = Post(
@@ -104,6 +114,14 @@ with Session(engine) as session:
     unix3 = comment_data["edited_at"].astype(str).str.isdigit()
     comment_data.loc[unix3, "edited_at"] = pandas.to_datetime(comment_data.loc[unix3, "edited_at"].astype(float), unit="s", utc=True)
     comment_data.loc[~unix3, "edited_at"] = pandas.to_datetime(comment_data.loc[~unix3, "edited_at"], format="mixed", dayfirst=True, utc=True)
+    
+    # -> extract invalid post_id index in comment.csv
+    is_invalid = ~comment_data["post_id"].isin(valid)
+    
+    #print("invalid post_id amount:", is_invalid.sum())
+    #print("invalid post_id:", comment_data.loc[is_invalid, "post_id"].unique())
+
+    comment_data.loc[is_invalid, "post_id"] = None
 
     for tuple in comment_data.itertuples(index=False):
         comment_obj = Comment(

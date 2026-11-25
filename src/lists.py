@@ -17,6 +17,7 @@ class Product(Base):
 
     #foreign key relation
     campaign: Mapped[list["Campaign"]] = relationship(back_populates="product")
+    side_effect_fda: Mapped[list["SideEffectFDA"]] = relationship(back_populates="product")
 
 #campaign list
 class Campaign(Base):
@@ -51,7 +52,7 @@ class Post(Base):
 class Comment(Base):
     __tablename__ = "comments"
     comment_id: Mapped[str] = mapped_column(String(50), primary_key=True)
-    post_id: Mapped[str] = mapped_column(ForeignKey("posts.post_id"))
+    post_id: Mapped[str | None] = mapped_column(ForeignKey("posts.post_id"), nullable=True)
     author_handle: Mapped[str] = mapped_column(String(255))
     created_at: Mapped[datetime] = mapped_column()
     edited_at: Mapped[datetime | None] = mapped_column(nullable=True)
@@ -60,3 +61,12 @@ class Comment(Base):
 
     #foreign key relation
     post: Mapped[list["Post"]] = relationship(back_populates="comment")
+
+#side effect from fda list
+class SideEffectFDA(Base):
+    __tablename__ = "side_effects_fda"
+    product_id: Mapped[str] = mapped_column(String(50), ForeignKey("products.product_id"), primary_key=True)
+    symptom_name: Mapped[str] = mapped_column(String(255), primary_key=True)
+    count: Mapped[int] = mapped_column()
+
+    product: Mapped[list["Product"]] = relationship(back_populates="side_effect_fda")
