@@ -1,0 +1,62 @@
+from sqlalchemy import create_engine, String, ForeignKey, Text
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from datetime import date, datetime
+
+class Base(DeclarativeBase):
+    pass
+
+#product list
+class Product(Base):
+    __tablename__ = "products"
+    product_id: Mapped[str] = mapped_column(String(50), primary_key=True)
+    product_name: Mapped[str] = mapped_column(String(255))
+    category: Mapped[str] = mapped_column(String(255))
+    form: Mapped[str] = mapped_column(String(255))
+    active_ingredient: Mapped[str] = mapped_column(String(255))
+    launch_date: Mapped[date] = mapped_column()
+
+    #foreign key relation
+    campaign: Mapped[list["Campaign"]] = relationship(back_populates="product")
+
+#campaign list
+class Campaign(Base):
+    __tablename__ = "campaigns"
+    campaign_id: Mapped[str] = mapped_column(String(50), primary_key=True)
+    product_id: Mapped[str] = mapped_column(ForeignKey("products.product_id"))
+    campaign_name: Mapped[str] = mapped_column(String(255))
+    start_date: Mapped[date] = mapped_column()
+    end_date: Mapped[date] = mapped_column()
+    budget_eur: Mapped[int] = mapped_column()
+    target_age: Mapped[str] = mapped_column(String(255))
+    
+    #foreign key relation
+    product: Mapped[list["Product"]] = relationship(back_populates="campaign")
+    post: Mapped[list["Post"]] = relationship(back_populates="campaign")
+
+#post list
+class Post(Base):
+    __tablename__ = "posts"
+    post_id: Mapped[str] = mapped_column(String(50), primary_key=True)
+    campaign_id: Mapped[str] = mapped_column(ForeignKey("campaigns.campaign_id"))
+    platform: Mapped[str] = mapped_column(String(255))
+    published_at: Mapped[datetime] = mapped_column()
+    impressions: Mapped[int | None] = mapped_column(nullable=True)
+    likes: Mapped[int | None] = mapped_column(nullable=True)
+
+    #foreign key relation
+    campaign: Mapped[list["Campaign"]] = relationship(back_populates="post")
+    comment: Mapped[list["Comment"]] = relationship(back_populates="post")
+
+#comment list
+class Comment(Base):
+    __tablename__ = "comments"
+    comment_id: Mapped[str] = mapped_column(String(50), primary_key=True)
+    post_id: Mapped[str] = mapped_column(ForeignKey("posts.post_id"))
+    author_handle: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column()
+    edited_at: Mapped[datetime | None] = mapped_column(nullable=True)
+    comment_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    likes: Mapped[int | None] = mapped_column(nullable=True)
+
+    #foreign key relation
+    post: Mapped[list["Post"]] = relationship(back_populates="comment")
