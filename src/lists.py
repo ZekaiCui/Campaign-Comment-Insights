@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, String, ForeignKey, Text
+from sqlalchemy import String, ForeignKey, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from datetime import date, datetime
 
@@ -61,6 +61,7 @@ class Comment(Base):
 
     #foreign key relation
     post: Mapped[list["Post"]] = relationship(back_populates="comment")
+    LLM_result: Mapped[list["LLMResult"]] = relationship(back_populates="comment")
 
 #side effect from fda list
 class SideEffectFDA(Base):
@@ -70,3 +71,15 @@ class SideEffectFDA(Base):
     count: Mapped[int] = mapped_column()
 
     product: Mapped[list["Product"]] = relationship(back_populates="side_effect_fda")
+
+#LLM analysis result
+class LLMResult(Base):
+    __tablename__ = "LLM_results"
+    comment_id: Mapped[str] = mapped_column(String(50), ForeignKey("comments.comment_id"), primary_key=True)
+    comment_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    topic: Mapped[str] = mapped_column(String(255))
+    sentiment: Mapped[str] = mapped_column(String(255))
+    side_effect_flag: Mapped[bool] = mapped_column()
+    reason: Mapped[str] = mapped_column(Text)
+
+    comment: Mapped[list["Comment"]] = relationship(back_populates="LLM_result")

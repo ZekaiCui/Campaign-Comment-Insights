@@ -1,0 +1,9 @@
+The output content of your analysis should be:
+- comment_id: the one you are analyzing
+- comment_text: copy the content
+- topic. genre: effect, side_effect, price_availability, usage_question, other, spam
+- sentiment. genre: positive, neutral, negative
+- side_effect_flag: true / false
+- reason: why you decide such value of side_effect_flag of the current comment. Make it short
+
+note: If a comment mentions any possible side effect, its topic is side_effect.

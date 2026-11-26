@@ -27,14 +27,14 @@ with Session(engine) as session:
     product_data["launch_date"] = pandas.to_datetime(product_data["launch_date"], format="mixed", dayfirst=True)
     
     #import data to lists
-    for tuple in product_data.itertuples(index=False): #import tuple by tuple
+    for item in product_data.itertuples(index=False): #import tuple by tuple
         product_obj = Product(
-            product_id = tuple.product_id,
-            product_name = tuple.product_name,
-            category = tuple.category,
-            form = tuple.form,
-            active_ingredient = tuple.active_ingredient,
-            launch_date = tuple.launch_date
+            product_id = item.product_id,
+            product_name = item.product_name,
+            category = item.category,
+            form = item.form,
+            active_ingredient = item.active_ingredient,
+            launch_date = item.launch_date
         )
         session.merge(product_obj) #use "merge" instead of "add" to avoid repetition when editing
 
@@ -46,15 +46,15 @@ with Session(engine) as session:
     campaign_data["start_date"] = pandas.to_datetime(campaign_data["start_date"], format="mixed", dayfirst=True)
     campaign_data["end_date"] = pandas.to_datetime(campaign_data["end_date"], format="mixed", dayfirst=True)
 
-    for tuple in campaign_data.itertuples(index=False):
+    for item in campaign_data.itertuples(index=False):
         campaign_obj = Campaign(
-            campaign_id = tuple.campaign_id,
-            product_id = tuple.product_id,
-            campaign_name = tuple.campaign_name,
-            start_date = tuple.start_date,
-            end_date = tuple.end_date,
-            budget_eur = tuple.budget_eur,
-            target_age = tuple.target_age
+            campaign_id = item.campaign_id,
+            product_id = item.product_id,
+            campaign_name = item.campaign_name,
+            start_date = item.start_date,
+            end_date = item.end_date,
+            budget_eur = item.budget_eur,
+            target_age = item.target_age
         )
         session.merge(campaign_obj)
 
@@ -91,14 +91,14 @@ with Session(engine) as session:
     # -> extract valid post_id
     valid = set(post_data["post_id"])
 
-    for tuple in post_data.itertuples(index=False):
+    for item in post_data.itertuples(index=False):
         post_obj = Post(
-            post_id = tuple.post_id,
-            campaign_id = tuple.campaign_id,
-            platform = tuple.platform,
-            published_at = tuple.published_at,
-            impressions = tuple.impressions,
-            likes = tuple.likes
+            post_id = item.post_id,
+            campaign_id = item.campaign_id,
+            platform = item.platform,
+            published_at = item.published_at,
+            impressions = item.impressions,
+            likes = item.likes
         )
         session.merge(post_obj)
 
@@ -123,15 +123,15 @@ with Session(engine) as session:
 
     comment_data.loc[is_invalid, "post_id"] = None
 
-    for tuple in comment_data.itertuples(index=False):
+    for item in comment_data.itertuples(index=False):
         comment_obj = Comment(
-            comment_id = tuple.comment_id,
-            post_id = tuple.post_id,
-            author_handle = tuple.author_handle,
-            created_at = tuple.created_at,
-            edited_at = None if pandas.isna(tuple.edited_at) else tuple.edited_at,
-            comment_text = tuple.comment_text,
-            likes = tuple.likes
+            comment_id = item.comment_id,
+            post_id = item.post_id,
+            author_handle = item.author_handle,
+            created_at = item.created_at,
+            edited_at = None if pandas.isna(item.edited_at) else item.edited_at,
+            comment_text = item.comment_text,
+            likes = item.likes
         )
         session.merge(comment_obj)
 

@@ -54,27 +54,27 @@ engine = create_engine("sqlite:///case.db")
 Base.metadata.create_all(engine)
 
 with Session(engine) as session:
-    for tuple in data1.get("results", []):
+    for item in data1.get("results", []):
         side_effect_fda_obj = SideEffectFDA(
             product_id = "P01",
-            symptom_name = tuple.get("term"),
-            count = tuple.get("count")
+            symptom_name = item.get("term"),
+            count = item.get("count")
         )
         session.merge(side_effect_fda_obj)
 
-    for tuple in data2.get("results", []):
+    for item in data2.get("results", []):
         side_effect_fda_obj = SideEffectFDA(
             product_id = "P02",
-            symptom_name = tuple.get("term"),
-            count = tuple.get("count")
+            symptom_name = item.get("term"),
+            count = item.get("count")
         )
         session.merge(side_effect_fda_obj)
 
-    for tuple in data3.get("results", []):
+    for item in data3.get("results", []):
         side_effect_fda_obj = SideEffectFDA(
             product_id = "P03",
-            symptom_name = tuple.get("term"),
-            count = tuple.get("count")
+            symptom_name = item.get("term"),
+            count = item.get("count")
         )
         session.merge(side_effect_fda_obj)
     
