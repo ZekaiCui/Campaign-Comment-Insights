@@ -2,34 +2,34 @@ from google import genai
 from google.genai import types, errors
 import json
 from pydantic import BaseModel
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, select, or_
 from sqlalchemy.orm import Session
 from lists import Base, Comment, LLMResult
 from pathlib import Path
 import time
 
-#define format of returning json data
-class CommentAnalysis(BaseModel):
+#define format of returning json data, and it will be intelligently filled by LLM
+class CommentAnalysis(BaseModel): #a tuple
     comment_id: str
-    comment_text: str
     topic: str
     sentiment: str
     side_effect_flag: bool
     reason: str
 
-class Batch(BaseModel):
+class Batch(BaseModel): #a list
     comment_analysis: list[CommentAnalysis]
 
 #extract comment list
 engine = create_engine("sqlite:///case.db")
 
+#compare updated comment list and older llmresult list to check new comments and edited comments
 with Session(engine) as session:
-    list_class = select(Comment)
-    list_instance = session.scalars(list_class).all()
+    compare_list = select(Comment).outerjoin(LLMResult, Comment.comment_id == LLMResult.comment_id).where(or_(LLMResult.comment_id == None, Comment.comment_text != LLMResult.comment_text))
+    compare_list_instance = session.scalars(compare_list).all()
 
 #turn sqlalchemy object into the form compatible to json.dumps() and concise content
 data = []
-for item in list_instance:
+for item in compare_list_instance:
     data.append({"comment_id": item.comment_id, "comment_text": item.comment_text})
 
 #import and read prompt
@@ -65,17 +65,17 @@ for i in range(0, len(data), batch_size):
     Base.metadata.create_all(engine)
 
     with Session(engine) as session:
-        for item in response.parsed.comment_analysis:
+        for j in range(0, len(response.parsed.comment_analysis), 1):
             LLM_result_obj = LLMResult(
-                comment_id = item.comment_id,
-                comment_text = item.comment_text,
-                topic = item.topic,
-                sentiment = item.sentiment,
-                side_effect_flag = item.side_effect_flag,
-                reason = item.reason
+                comment_id = response.parsed.comment_analysis[j].comment_id,
+                comment_text = batch[j]["comment_text"],
+                topic = response.parsed.comment_analysis[j].topic,
+                sentiment = response.parsed.comment_analysis[j].sentiment,
+                side_effect_flag = response.parsed.comment_analysis[j].side_effect_flag,
+                reason = response.parsed.comment_analysis[j].reason
             )
             session.merge(LLM_result_obj)
-
+            
         session.commit()
 
     print(f"Progress: {i} / {len(data)}")

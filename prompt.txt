@@ -1,6 +1,5 @@
 The output content of your analysis should be:
 - comment_id: the one you are analyzing
-- comment_text: copy the content
 - topic. genre: effect, side_effect, price_availability, usage_question, other, spam
 - sentiment. genre: positive, neutral, negative
 - side_effect_flag: true / false
