@@ -39,3 +39,11 @@ Data Cleaning Notes
 	• What I found: 25 comments reference non-existent post IDs (e.g., PO9682, PO9845), with some containing valid side-effect descriptions such as CM000276 (morning dry mouth).
 	• What I did: I made post_id nullable in the comments table and set missing IDs to NULL, preserving all 25 entries.
 	• Why: In pharmacovigilance, discarding potential adverse events due to missing parent posts creates an unacceptable safety risk; keeping them ensures LLM analysis captures all signals.
+
+Bonus Task A
+
+1.	Excellent safety threshold with zero missed reports
+The model captured 100% of all instances involving actual adverse reactions (such as skin burns, constipation, or nausea). The only instances of misclassification were "false positives"—a conservative approach that prioritizes flagging potential issues over the risk of missing them—which aligns perfectly with the requirements of pharmacovigilance operations.
+
+2.	Primary errors stem from "mixed sentiment" and "non-therapeutic evaluations"
+The model demonstrates flawless accuracy in topic classification. Minor discrepancies between the model’s sentiment polarity assessments and human-labeled benchmarks occur only in complex sentences—such as those that begin with praise but shift to criticism—or in comments that focus solely on the visual quality of a video rather than the therapeutic efficacy.

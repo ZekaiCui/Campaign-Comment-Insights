@@ -5,4 +5,4 @@ The output content of your analysis should be:
 - side_effect_flag: true / false
 - reason: why you decide such value of side_effect_flag of the current comment. Make it short
 
-note: If a comment mentions any possible side effect, its topic is side_effect.
+note: If a comment mentions any possible side effect, its topic is side_effect. Never miss a possible side effect. A false alarm is fine; a missed one is not. 
