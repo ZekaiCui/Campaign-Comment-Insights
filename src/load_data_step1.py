@@ -71,6 +71,9 @@ def load_data_func(folder):
         post_data.loc[unix1, "published_at"] = pandas.to_datetime(post_data.loc[unix1, "published_at"].astype(float), unit="s", utc=True)
         #normalization of german formats and time zone
         post_data.loc[~unix1, "published_at"] = pandas.to_datetime(post_data.loc[~unix1, "published_at"], format="mixed", dayfirst=True, utc=True)
+        #check unnormalized expression
+        #platform_name_count = post_data["platform"].value_counts(dropna=False)
+        #print(platform_name_count)
         #spelling correction strategy
         spelling_correction = {
             "tiktok": "TikTok",
@@ -109,6 +112,7 @@ def load_data_func(folder):
         unix2 = comment_data["created_at"].astype(str).str.isdigit()
         comment_data.loc[unix2, "created_at"] = pandas.to_datetime(comment_data.loc[unix2, "created_at"].astype(float), unit="s", utc=True)
         comment_data.loc[~unix2, "created_at"] = pandas.to_datetime(comment_data.loc[~unix2, "created_at"], format="mixed", dayfirst=True, utc=True)
+        comment_data["edited_at"] = comment_data["edited_at"].astype("object") #turn float into object to match datetime
         unix3 = comment_data["edited_at"].astype(str).str.isdigit()
         comment_data.loc[unix3, "edited_at"] = pandas.to_datetime(comment_data.loc[unix3, "edited_at"].astype(float), unit="s", utc=True)
         comment_data.loc[~unix3, "edited_at"] = pandas.to_datetime(comment_data.loc[~unix3, "edited_at"], format="mixed", dayfirst=True, utc=True)
@@ -137,4 +141,4 @@ def load_data_func(folder):
             session.commit()
 
 if __name__ == "__main__":
-    load_data_func("delivery_1")
+    load_data_func("delivery_2")

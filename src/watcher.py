@@ -2,8 +2,9 @@ import os
 import time
 from pathlib import Path
 from load_data_step1 import load_data_func
-from LLM_step2 import LLM_func
-from report_step3 import report_func
+from query_step2 import query_func
+from LLM_step3 import LLM_func
+from report_step4 import report_func
 
 working_directory = Path(__file__).resolve().parent.parent/"data"
 #temporary processed folder list
@@ -23,6 +24,7 @@ while True:
         if os.path.isdir(full_path) and folder_name not in finish: #make sure the path is a folder and not in the name list
             print("new folder:", folder_name)
             load_data_func(folder_name)
+            query_func()
             LLM_func()
             report_func()
             #add folder name in both name lists
